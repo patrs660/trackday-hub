@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2027 Global Trackday Hub — by @pat.rs660</title>
+<style>
+  :root {
+    --bg: #0a0d0b;
+    --surface: rgba(20, 24, 21, 0.78);
+    --surface-2: rgba(255, 255, 255, 0.04);
+    --border: rgba(243, 213, 141, 0.15);
+    --border-strong: rgba(243, 213, 141, 0.38);
+    --cream: #faf8f5;
+    --muted: #a1aba3;
+    --yellow: #f3d58d;
+    --yellow-bright: #fff1a8;
+    --emerald: #4ba884;
+    --danger: #e26d6d;
+    --radius: 20px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Dynamic Full-Page Atmospheric Track Photo + Aurora Overlay */
+  .bg-photo {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: 0.24;
+    filter: blur(2px) saturate(0.85) contrast(1.08);
+    transition: background-image 0.7s ease, opacity 0.5s ease;
+    pointer-events: none;
+  }
+  .bg-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: radial-gradient(circle at 20% 10%, rgba(25, 76, 56, 0.42) 0%, rgba(10, 13, 11, 0.88) 65%),
+                linear-gradient(180deg, rgba(10,13,11,0.55) 0%, rgba(10,13,11,0.92) 100%);
+    pointer-events: none;
+  }
+
+  .app { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 24px 20px 64px; }
+
+  /* Header */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+  .brand h1 { font-family: "Georgia", "Didot", serif; font-style: italic; font-weight: 500; font-size: 31px; letter-spacing: -0.02em; }
+  .brand h1 span { color: var(--yellow); }
+  .sub-meta { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; flex-wrap: wrap; }
+  .pill { background: rgba(243,213,141,0.12); border: 1px solid var(--border-strong); color: var(--yellow); padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+
+  .nav-tabs { display: flex; gap: 4px; background: rgba(16,20,17,0.86); border: 1px solid var(--border); padding: 5px; border-radius: 999px; backdrop-filter: blur(18px); flex-wrap: wrap; }
+  .tab-btn { border: none; background: transparent; color: var(--muted); padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+  .tab-btn:hover { color: var(--cream); }
+  .tab-btn.active { background: var(--yellow); color: #161412; font-weight: 700; box-shadow: 0 4px 18px rgba(243,213,141,0.28); }
+
+  .ghost-btn { background: var(--surface); border: 1px solid var(--border); color: var(--cream); padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; backdrop-filter: blur(12px); }
+  .ghost-btn:hover { border-color: var(--border-strong); color: var(--yellow); }
+
+  /* Persistent Bike + Compound Bar */
+  .control-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 12px 16px; margin-bottom: 20px; backdrop-filter: blur(22px);
+  }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ctrl-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--yellow); font-weight: 700; }
+  select, input[type="text"], input[type="number"] {
+    background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--cream);
+    border-radius: 10px; padding: 7px 12px; font-size: 13px; outline: none; font-family: inherit;
+  }
+  select option { background: #161a17; color: var(--cream); }
+  select:focus, input:focus { border-color: var(--yellow); }
+
+  .seg-group { display: inline-flex; background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 999px; padding: 3px; flex-wrap: wrap; }
+  .seg-btn { border: none; background: transparent; color: var(--muted); padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.18s; }
+  .seg-btn.active { background: rgba(243,213,141,0.22); color: var(--yellow-bright); }
+
+  .toggle-chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--muted);
+    font-size: 12px; font-weight: 600; cursor: pointer; user-select: none; transition: all 0.2s;
+  }
+  .toggle-chip.on-red { background: rgba(226, 109, 109, 0.18); border-color: var(--danger); color: #ffb3b3; }
+  .toggle-chip.on-green { background: rgba(75, 168, 132, 0.18); border-color: var(--emerald); color: #8ee0be; }
+
+  /* Grid & Cards */
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; }
+  .col-4 { grid-column: span 4; }
+  .col-5 { grid-column: span 5; }
+  .col-6 { grid-column: span 6; }
+  .col-7 { grid-column: span 7; }
+  .col-8 { grid-column: span 8; }
+  .col-12 { grid-column: span 12; }
+  @media (max-width: 960px) { .col-4, .col-5, .col-6, .col-7, .col-8 { grid-column: span 12; } }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px 22px; backdrop-filter: blur(22px); box-shadow: 0 14px 36px rgba(0,0,0,0.3);
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px; flex-wrap: wrap; }
+  .card-title { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--yellow); }
+  .card-meta { font-size: 12px; color: var(--muted); }
+
+  /* Finder */
+  .filter-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
+  .track-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+  .td-card {
+    position: relative; overflow: hidden;
+    background: var(--surface-2); border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px;
+    transition: all 0.22s ease;
+  }
+  .td-card:hover { border-color: var(--border-strong); transform: translateY(-2px); background: rgba(255,255,255,0.06); }
+  .td-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .td-circuit { font-size: 16px; font-weight: 700; color: var(--cream); }
+  .td-org { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .td-price { font-size: 16px; font-weight: 800; color: var(--yellow-bright); white-space: nowrap; }
+  .td-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.07); color: var(--cream); }
+  .badge-novice { background: rgba(75,168,132,0.2); color: #8ee0be; border: 1px solid rgba(75,168,132,0.38); }
+  .badge-warn { background: rgba(226,109,109,0.18); color: #ffb3b3; border: 1px solid rgba(226,109,109,0.38); }
+  .badge-ok { background: rgba(243,213,141,0.14); color: var(--yellow); }
+  .td-note { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .td-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 6px; flex-wrap: wrap; }
+  .btn-book {
+    flex: 1; text-align: center; text-decoration: none; background: var(--yellow); color: #161412;
+    font-weight: 700; font-size: 12px; padding: 8px 12px; border-radius: 10px;
+  }
+  .btn-sec {
+    background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--cream);
+    font-size: 12px; font-weight: 600; padding: 8px 11px; border-radius: 10px; cursor: pointer;
+  }
+  .btn-sec:hover { border-color: var(--yellow); color: var(--yellow); }
+
+  /* Circuit Maps with Dynamic Circuit Photo Backdrop */
+  .map-selector { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .map-chip {
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--muted);
+    padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.18s;
+  }
+  .map-chip.active { background: var(--yellow); color: #161412; border-color: var(--yellow); box-shadow: 0 4px 16px rgba(243,213,141,0.28); }
+  .map-canvas {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    border-radius: 18px;
+    padding: 22px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 390px;
+    background-size: cover;
+    background-position: center;
+    transition: background-image 0.5s ease;
+  }
+  .map-canvas::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(10,13,11,0.62) 0%, rgba(10,13,11,0.82) 100%);
+    z-index: 0;
+  }
+  .map-canvas > * { position: relative; z-index: 1; }
+  .map-title-float {
+    position: absolute; top: 16px; left: 18px; z-index: 2;
+    font-family: "Georgia", serif; font-style: italic; font-size: 20px; color: var(--cream);
+    text-shadow: 0 2px 12px rgba(0,0,0,0.7);
+  }
+  .map-legend { display: flex; gap: 16px; font-size: 11px; color: var(--cream); opacity: 0.85; margin-top: 10px; flex-wrap: wrap; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+  .corner-list { display: flex; flex-direction: column; gap: 10px; max-height: 410px; overflow-y: auto; padding-right: 4px; }
+  .corner-item { background: var(--surface-2); border: 1px solid rgba(255,255,255,0.08); border-radius: 13px; padding: 12px 14px; }
+  .corner-item.brake { border-left: 3px solid var(--danger); }
+  .corner-name { font-weight: 700; font-size: 14px; color: var(--cream); display: flex; justify-content: space-between; align-items: center; }
+  .corner-tip { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+
+  /* Editable Bike Setup Tiles + Add Custom Tile */
+  .specs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 12px; }
+  .spec-tile {
+    position: relative;
+    background: var(--surface-2); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px; padding: 13px 15px; transition: border-color 0.2s;
+  }
+  .spec-tile:focus-within { border-color: var(--yellow); background: rgba(243,213,141,0.06); }
+  .spec-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 5px; padding-right: 18px; }
+  .spec-val { width: 100%; background: transparent; border: none; outline: none; color: var(--yellow-bright); font-size: 18px; font-weight: 700; padding: 0; }
+  .spec-sub { width: 100%; background: transparent; border: none; outline: none; color: var(--muted); font-size: 12px; margin-top: 4px; padding: 0; }
+  .del-x {
+    position: absolute; top: 8px; right: 9px;
+    background: transparent; border: none; color: #757f78; font-size: 14px; cursor: pointer;
+    line-height: 1; padding: 2px 5px; border-radius: 6px;
+  }
+  .del-x:hover { color: var(--danger); background: rgba(226,109,109,0.12); }
+
+  .inline-add { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .inline-add input { flex: 1; min-width: 130px; }
+
+  /* Checklist + Inline Add Pill */
+  .bar-track { height: 8px; background: rgba(255,255,255,0.07); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--emerald), var(--yellow)); transition: width 0.45s cubic-bezier(.22,1,.36,1); }
+  .check-list { display: flex; flex-direction: column; gap: 8px; }
+  .check-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--surface-2); border: 1px solid rgba(255,255,255,0.07);
+    padding: 10px 12px; border-radius: 12px; cursor: pointer; user-select: none; transition: all 0.2s;
+  }
+  .check-item:hover { background: rgba(255,255,255,0.07); border-color: var(--border); }
+  .check-item.done { opacity: 0.56; background: rgba(75,168,132,0.09); border-color: rgba(75,168,132,0.28); }
+  .check-left { display: flex; align-items: center; gap: 10px; flex: 1; }
+  .box { width: 19px; height: 19px; border-radius: 6px; border: 1.8px solid var(--yellow); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: #151311; flex-shrink: 0; }
+  .check-item.done .box { background: var(--yellow); }
+  .check-item.done .chk-txt { text-decoration: line-through; color: var(--muted); }
+  .chk-txt { font-size: 13px; font-weight: 500; }
+  .req-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #ffb3b3; background: rgba(226,109,109,0.16); padding: 2px 7px; border-radius: 999px; }
+
+  .timeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+  .tl-step { background: var(--surface-2); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 12px 14px; }
+  .tl-time { font-size: 12px; font-weight: 800; color: var(--yellow); }
+  .tl-title { font-size: 14px; font-weight: 700; margin: 4px 0; }
+  .tl-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+  .flags-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+  .flag-card { background: var(--surface-2); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 12px; }
+  .flag-swatch { height: 10px; border-radius: 999px; margin-bottom: 8px; }
+  .faq-item { background: var(--surface-2); border: 1px solid rgba(255,255,255,0.07); border-radius: 13px; padding: 12px 14px; margin-bottom: 8px; }
+  .faq-item summary { font-weight: 600; font-size: 14px; cursor: pointer; color: var(--cream); }
+  .faq-item p { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+
+  /* Pit-Lane Stepper + Session Pills */
+  .psi-steppers { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .stepper-card {
+    background: rgba(243,213,141,0.06); border: 1px solid var(--border-strong);
+    border-radius: 16px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .step-val { font-size: 24px; font-weight: 800; color: var(--yellow-bright); font-variant-numeric: tabular-nums; }
+  .step-btns { display: flex; gap: 6px; }
+  .step-btn {
+    width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.07); color: var(--cream); font-size: 16px; font-weight: 700; cursor: pointer;
+  }
+  .step-btn:hover { background: var(--yellow); color: #161412; }
+
+  .session-pills { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .session-pill {
+    display: grid; grid-template-columns: 60px 1.2fr 1fr 0.8fr 1.6fr 32px; gap: 10px; align-items: center;
+    background: var(--surface-2); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px; padding: 11px 14px;
+  }
+  @media (max-width: 820px) { .session-pill { grid-template-columns: 1fr 1fr; } }
+  .session-pill input {
+    background: transparent; border: none; padding: 4px 6px; border-radius: 6px; width: 100%;
+  }
+  .session-pill input:focus { background: rgba(255,255,255,0.06); }
+
+  .primary-btn { background: var(--yellow); color: #161412; border: none; border-radius: 10px; padding: 8px 16px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .primary-btn:hover { opacity: 0.92; }
+
+  .view-section { display: none; animation: fadeIn 0.24s ease; }
+  .view-section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .footer { margin-top: 32px; display: flex; justify-content: space-between; font-size: 12px; color: #6d756f; flex-wrap: wrap; gap: 10px; }
+  .footer a { color: var(--yellow); text-decoration: none; font-weight: 600; }
+
+  .print-only { display: none; }
+  @media print {
+    body { background: #fff !important; color: #111 !important; }
+    .bg-photo, .bg-scrim, .nav-tabs, .control-bar, .view-section, .footer, .ghost-btn { display: none !important; }
+    .print-only { display: block !important; padding: 12px; }
+    .print-only h1 { font-family: Georgia, serif; font-size: 22px; margin-bottom: 4px; }
+    .print-only h2 { font-size: 13px; text-transform: uppercase; margin: 16px 0 6px; border-bottom: 1px solid #111; padding-bottom: 3px; }
+    .print-only table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .print-only th, .print-only td { border: 1px solid #ccc; padding: 6px; text-align: left; }
+  }
+</style>
+</head>
+<body>
+  <div id="bgPhoto" class="bg-photo"></div>
+  <div class="bg-scrim"></div>
+
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <h1>2027 Global <span>Trackday Hub</span>.</h1>
+        <div class="sub-meta">
+          <span class="pill" id="activeBikeBadge">Aprilia RS 660</span>
+          <span id="activeCompoundBadge">Road / Hypersport</span>
+          <span>•</span>
+          <span id="prepStatusBadge">Prep: 0% Ready</span>
+        </div>
+      </div>
+
+      <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('finder', this)">🏁 Calendar & Book</button>
+        <button class="tab-btn" onclick="switchTab('maps', this)">🗺️ Circuit Maps</button>
+        <button class="tab-btn" onclick="switchTab('setup', this)">🏍️ Bike Setup</button>
+        <button class="tab-btn" onclick="switchTab('prep', this)">✅ First-Timer & Prep</button>
+        <button class="tab-btn" onclick="switchTab('pit', this)">⏱️ Pit-Lane Log</button>
+      </div>
+
+      <button class="ghost-btn" onclick="exportTrackSheet()">Export Pit Sheet PDF</button>
+    </div>
+
+    <!-- Global Bike + Compound + Exhaust Bar -->
+    <div class="control-bar">
+      <div class="ctrl-group">
+        <span class="ctrl-lbl">Bike Preset:</span>
+        <select id="bikeSelect" onchange="selectBikePreset(this.value)"></select>
+      </div>
+      <div class="ctrl-group">
+        <span class="ctrl-lbl">Tyres:</span>
+        <div class="seg-group" id="compoundGroup">
+          <button class="seg-btn active" onclick="setCompound('road')">Road / Hypersport</button>
+          <button class="seg-btn" onclick="setCompound('track')">Track Treaded (SC/SP)</button>
+          <button class="seg-btn" onclick="setCompound('slick')">Full Slicks</button>
+        </div>
+      </div>
+      <div class="ctrl-group">
+        <div id="exhaustToggle" class="toggle-chip" onclick="toggleExhaust()">🔊 Loud Exhaust: OFF</div>
+      </div>
+    </div>
+
+    <!-- TAB 1: 2027 TRACKDAY CALENDAR & BOOKING FINDER -->
+    <div id="tab-finder" class="view-section active">
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">2027 Trackday Calendar — Filter by Date, Circuit, Region & Level</span>
+          <span class="card-meta" id="finderCountMeta">Showing 33 circuits</span>
+        </div>
+        <div class="filter-row">
+          <div class="seg-group" id="regionGroup">
+            <button class="seg-btn active" onclick="setRegion('ALL')">🌍 All</button>
+            <button class="seg-btn" onclick="setRegion('UK')">🇬🇧 UK</button>
+            <button class="seg-btn" onclick="setRegion('EU')">🇪🇺 Europe</button>
+            <button class="seg-btn" onclick="setRegion('US')">🇺🇸 USA</button>
+          </div>
+          <select id="filterMonth" onchange="renderFinder()">
+            <option value="ALL">📅 All 2027 Dates</option>
+            <option value="Feb">February 2027</option>
+            <option value="Mar">March 2027</option>
+            <option value="Apr">April 2027</option>
+            <option value="May">May 2027</option>
+            <option value="Jun">June 2027</option>
+            <option value="Jul">July 2027</option>
+            <option value="Aug">August 2027</option>
+          </select>
+          <select id="filterCircuit" onchange="renderFinder()">
+            <option value="ALL">🏁 All Circuits</option>
+          </select>
+          <select id="filterLevel" onchange="renderFinder()">
+            <option value="ALL">🎯 All Rider Levels</option>
+            <option value="Novice">Novice / First-Timer Friendly</option>
+            <option value="Inter">Intermediates & Mixed</option>
+            <option value="Fast">Fast / Advanced</option>
+          </select>
+          <input type="text" id="searchCircuit" placeholder="Search organiser or track..." oninput="renderFinder()" style="flex:1; min-width:170px;" />
+        </div>
+        <div class="track-list" id="trackdayList"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: CIRCUIT MAPS WITH TRACK PHOTO BACKDROP -->
+    <div id="tab-maps" class="view-section">
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Circuit Layouts, Photo Backdrops & Red Braking Zones</span>
+          <span class="card-meta">Select any circuit to update the visual backdrop & braking guide</span>
+        </div>
+        <div class="map-selector" id="mapSelector"></div>
+        <div class="grid">
+          <div class="col-7">
+            <div class="map-canvas" id="mapCanvas"></div>
+          </div>
+          <div class="col-5">
+            <div class="card-head" style="margin-bottom:10px;">
+              <span class="card-title" id="mapCornerHeading">Key Corners & Braking Points</span>
+              <span class="card-meta" id="mapDbMeta">102dB Static</span>
+            </div>
+            <div class="corner-list" id="cornerList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: BIKE SETUP (22 BIKES + ADD CUSTOM PILL TILES) -->
+    <div id="tab-setup" class="view-section">
+      <div class="grid">
+        <div class="card col-7">
+          <div class="card-head">
+            <span class="card-title">Tyre Pressures, Specs & Torque Vault</span>
+            <span class="card-meta">Click any value to edit, or add your own custom spec tile below</span>
+          </div>
+          <div class="specs-grid" id="bikeSpecsGrid"></div>
+          <div class="inline-add">
+            <input type="text" id="newSpecKey" placeholder="New spec (e.g. Gearing / Sprockets)" />
+            <input type="text" id="newSpecVal" placeholder="Value (e.g. 15 / 44)" />
+            <input type="text" id="newSpecNote" placeholder="Short note (optional)" />
+            <button class="primary-btn" onclick="addCustomTile('specs')">+ Add Tile</button>
+          </div>
+        </div>
+        <div class="card col-5">
+          <div class="card-head">
+            <span class="card-title">Suspension Clicks & Custom Mods</span>
+            <button class="ghost-btn" style="padding:4px 10px; font-size:11px;" onclick="resetCurrentBike()">Reset Stock</button>
+          </div>
+          <div class="specs-grid" id="suspSpecsGrid" style="grid-template-columns: repeat(2, 1fr);"></div>
+          <div class="inline-add">
+            <input type="text" id="newSuspKey" placeholder="Custom mod / click (e.g. Öhlins Cart.)" />
+            <input type="text" id="newSuspVal" placeholder="Setting (e.g. 9 clicks out)" />
+            <button class="primary-btn" onclick="addCustomTile('susp')">+ Add</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: FIRST-TIMER & PREP (ADD YOUR OWN PILLS TO EVERY COLUMN!) -->
+    <div id="tab-prep" class="view-section">
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-head" style="margin-bottom:10px;">
+          <span class="card-title">Your Trackday Readiness Checklist</span>
+          <span class="card-meta" id="prepCountLabel">0 / 18 checked</span>
+        </div>
+        <div class="bar-track"><div id="prepBar" class="bar-fill" style="width:0%"></div></div>
+      </div>
+
+      <div class="grid" style="margin-bottom:18px;">
+        <div class="card col-4">
+          <div class="card-head"><span class="card-title">1. Rider Kit & Docs</span><span class="card-meta">Sign-on</span></div>
+          <div class="check-list" id="prepRider"></div>
+          <div class="inline-add">
+            <input type="text" id="addRiderInput" placeholder="+ Add kit item..." onkeydown="if(event.key==='Enter') addPrepItem('rider')" />
+            <button class="primary-btn" onclick="addPrepItem('rider')">+</button>
+          </div>
+        </div>
+        <div class="card col-4">
+          <div class="card-head"><span class="card-title">2. Bike Tech Check</span><span class="card-meta">Scrutineering</span></div>
+          <div class="check-list" id="prepBike"></div>
+          <div class="inline-add">
+            <input type="text" id="addBikeInput" placeholder="+ Add bike check..." onkeydown="if(event.key==='Enter') addPrepItem('bike')" />
+            <button class="primary-btn" onclick="addPrepItem('bike')">+</button>
+          </div>
+        </div>
+        <div class="card col-4">
+          <div class="card-head"><span class="card-title">3. Paddock & Pit Kit</span><span class="card-meta">Van / Bag</span></div>
+          <div class="check-list" id="prepPaddock"></div>
+          <div class="inline-add">
+            <input type="text" id="addPaddockInput" placeholder="+ Add paddock item..." onkeydown="if(event.key==='Enter') addPrepItem('paddock')" />
+            <button class="primary-btn" onclick="addPrepItem('paddock')">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-head"><span class="card-title">First-Timer Morning Timeline</span><span class="card-meta">Typical UK / Euro schedule</span></div>
+        <div class="timeline">
+          <div class="tl-step"><div class="tl-time">07:00 – 07:30</div><div class="tl-title">Arrive & Unload</div><div class="tl-desc">Grab a garage spot, set up stands & check cold tyre pressures early.</div></div>
+          <div class="tl-step"><div class="tl-time">07:30 – 08:00</div><div class="tl-title">Sign-On</div><div class="tl-desc">Show full bike licence (or ACU/race licence) & collect your group wristband.</div></div>
+          <div class="tl-step"><div class="tl-time">08:00 – 08:25</div><div class="tl-title">Noise & Tech Check</div><div class="tl-desc">Static exhaust dB test + scrutineering (ACU Gold helmet, brake lever guard, no leaks).</div></div>
+          <div class="tl-step"><div class="tl-time">08:30 – 08:50</div><div class="tl-title">Rider Briefing</div><div class="tl-desc">Compulsory — covers flags, overtaking rules, pit entry/exit & circuit notes.</div></div>
+          <div class="tl-step"><div class="tl-time">09:00 Onwards</div><div class="tl-title">Sighting Laps & S1</div><div class="tl-desc">3 calm laps behind instructors (no overtaking), then your first 20-min session!</div></div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card col-7">
+          <div class="card-head"><span class="card-title">Track Flags Visual Key</span><span class="card-meta">Know every flag</span></div>
+          <div class="flags-grid">
+            <div class="flag-card"><div class="flag-swatch" style="background:#f5d033;"></div><div class="tl-title">Yellow Flag</div><div class="tl-desc">Hazard ahead. Slow down, <strong>zero overtaking</strong> until past green.</div></div>
+            <div class="flag-card"><div class="flag-swatch" style="background:#e04848;"></div><div class="tl-title">Red Flag</div><div class="tl-desc">Session stopped. Roll off smoothly, raise left hand, return to pits.</div></div>
+            <div class="flag-card"><div class="flag-swatch" style="background:#111; border:1px solid #555;"></div><div class="tl-title">Black Flag</div><div class="tl-desc">Usually a noise-limit trigger or warning. Pull into pit lane calmly.</div></div>
+            <div class="flag-card"><div class="flag-swatch" style="background:linear-gradient(90deg,#111 35%,#f28c28 35%,#f28c28 65%,#111 65%);"></div><div class="tl-title">Black & Orange</div><div class="tl-desc">Mechanical issue (leak/loose fairing). Pull off safely into pits.</div></div>
+            <div class="flag-card"><div class="flag-swatch" style="background:repeating-linear-gradient(90deg,#fff 0 12px,#111 12px 24px);"></div><div class="tl-title">Chequered Flag</div><div class="tl-desc">Session finished. Complete your cool-down lap and exit to pit lane.</div></div>
+            <div class="flag-card"><div class="flag-swatch" style="background:#3bb273;"></div><div class="tl-title">Green Flag</div><div class="tl-desc">Track clear — normal pace & overtaking rules resume.</div></div>
+          </div>
+        </div>
+        <div class="card col-5">
+          <div class="card-head"><span class="card-title">First-Timer Panic FAQs</span><span class="card-meta">Tap to expand</span></div>
+          <details class="faq-item" open><summary>Can I ride my road bike to the circuit?</summary><p>Yes! Tape/fold mirrors, fit a front brake lever guard, drop road tyre pressures to track baseline, and pump them back up for the ride home.</p></details>
+          <details class="faq-item"><summary>Do I need tyre warmers?</summary><p>No — road/hypersport tyres warm up smoothly over laps 1–2. Warmers are only essential for full race slicks.</p></details>
+          <details class="faq-item"><summary>Am I too slow for Novice?</summary><p>Never. Hold a predictable line, let faster riders pass on the straights, and grab free instructor tuition early!</p></details>
+          <details class="faq-item"><summary>What if it rains?</summary><p>Road tyres have great wet grip! Stay smooth on throttle & brakes, avoid painted kerbs, and bump PSI up slightly.</p></details>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: PIT-LANE SESSION LOG (STEPPERS + EDITABLE PILL CARDS!) -->
+    <div id="tab-pit" class="view-section">
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Pit-Lane Live PSI Steppers & Session Log</span>
+          <span class="card-meta">Tap + / − between sessions • Click any logged session pill to edit inline</span>
+        </div>
+
+        <div class="psi-steppers">
+          <div class="stepper-card">
+            <div><div class="spec-lbl">Live Hot Front PSI</div><div class="step-val" id="liveFrontPsi">33.0 PSI</div></div>
+            <div class="step-btns">
+              <button class="step-btn" onclick="bumpPsi('front', -0.5)">−</button>
+              <button class="step-btn" onclick="bumpPsi('front', 0.5)">+</button>
+            </div>
+          </div>
+          <div class="stepper-card">
+            <div><div class="spec-lbl">Live Hot Rear PSI</div><div class="step-val" id="liveRearPsi">29.0 PSI</div></div>
+            <div class="step-btns">
+              <button class="step-btn" onclick="bumpPsi('rear', -0.5)">−</button>
+              <button class="step-btn" onclick="bumpPsi('rear', 0.5)">+</button>
+            </div>
+          </div>
+          <div class="stepper-card">
+            <div><div class="spec-lbl">Rebound Clicks Out</div><div class="step-val" id="liveRebClicks">14 clicks</div></div>
+            <div class="step-btns">
+              <button class="step-btn" onclick="bumpPsi('reb', -1)">−</button>
+              <button class="step-btn" onclick="bumpPsi('reb', 1)">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="inline-add" style="margin-top:0; margin-bottom:14px;">
+          <input type="text" id="sessCircuit" placeholder="Circuit (e.g. Snetterton 300)" />
+          <input type="text" id="sessLap" placeholder="Best Lap (e.g. 2:14.2)" />
+          <input type="text" id="sessFeel" placeholder="Feel / click change note..." style="flex:1.6;" />
+          <button class="primary-btn" onclick="addSession()">+ Save Session Pill</button>
+        </div>
+
+        <div class="session-pills" id="sessionPills"></div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>100% free • zero ads • zero login • auto-saves offline on your phone & laptop</span>
+      <span>Built for track riders by <a href="https://www.instagram.com/pat.rs660/" target="_blank">@pat.rs660</a> 🏍️🏁</span>
+    </div>
+  </div>
+
+  <div class="print-only" id="printSheet"></div>
+
+<script>
+const STORAGE_KEY = "pat_rs660_global_trackday_hub_v3";
+
+// Atmospheric motorsport photography backdrops (Unsplash high-res — gracefully falls back to dark aurora if offline)
+const TRACK_PHOTOS = {
+  snetterton:  "https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=1600&q=80",
+  brands:      "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=1600&q=80",
+  donington:   "https://images.unsplash.com/photo-1541443131876-44b03de101c5?auto=format&fit=crop&w=1600&q=80",
+  cadwell:     "https://images.unsplash.com/photo-1591637333184-19aa84b3e01f?auto=format&fit=crop&w=1600&q=80",
+  oulton:      "https://images.unsplash.com/photo-1609630875171-b1321377ee65?auto=format&fit=crop&w=1600&q=80",
+  silverstone: "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1600&q=80",
+  portimao:    "https://images.unsplash.com/photo-1508357941501-0924cf312bbd?auto=format&fit=crop&w=1600&q=80",
+  jerez:       "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=1600&q=80",
+  mugello:     "https://images.unsplash.com/photo-1558980664-769d59546b3d?auto=format&fit=crop&w=1600&q=80",
+  laguna:      "https://images.unsplash.com/photo-1558981285-6f0c94958bb6?auto=format&fit=crop&w=1600&q=80"
+};
+
+const COMPOUND_PSI = {
+  road:  { label: "Road / Hypersport",     cold: "30F / 28R PSI", hot: "33F / 31R PSI", note: "No warmers needed — warm 1–2 laps" },
+  track: { label: "Track Treaded (SC/SP)", cold: "29F / 26R PSI", hot: "33F / 28R PSI", note: "Optional warmers (45 min @ 80°C)" },
+  slick: { label: "Full Race Slicks",      cold: "28F / 23R PSI", hot: "33F / 26R PSI", note: "Warmers mandatory (60 min @ 80–90°C)" }
+};
+
+const BIKE_PRESETS = {
+  "Aprilia RS 660":           { axle: "120 Nm", cal: "50 Nm", oil: "10W-50 · 2.3L (20 Nm)", chain: "25–30 mm", fp: "4 turns in", fr: "1.5 turns out", sp: "12 mm thread", sr: "14 clicks out" },
+  "Aprilia RSV4":             { axle: "120 Nm", cal: "50 Nm", oil: "5W-40 · 4.0L (30 Nm)",  chain: "25–30 mm", fp: "6 turns in", fr: "12 clicks out", sp: "10 mm sag",    sr: "14 clicks out" },
+  "BMW S1000RR":              { axle: "125 Nm", cal: "38 Nm", oil: "5W-40 · 4.0L (28 Nm)",  chain: "45–50 mm", fp: "Race Pro 1", fr: "+2 DDC front",  sp: "0 DDC rear",   sr: "DTC 3 / WC 2" },
+  "BMW M1000RR":              { axle: "125 Nm", cal: "38 Nm", oil: "5W-40 · 4.0L (28 Nm)",  chain: "45–50 mm", fp: "4 turns in", fr: "10 clicks out", sp: "32 mm sag",    sr: "12 clicks out" },
+  "Yamaha R6":                { axle: "110 Nm", cal: "40 Nm", oil: "10W-40 · 2.6L (43 Nm)", chain: "25–35 mm", fp: "3 lines",    fr: "10C / 12R out", sp: "12 clicks C",  sr: "14 clicks R" },
+  "Yamaha R7":                { axle: "105 Nm", cal: "40 Nm", oil: "10W-40 · 2.6L (43 Nm)", chain: "51–56 mm", fp: "5 turns in", fr: "8C / 8R out",   sp: "Pos 5",        sr: "1 turn out" },
+  "Yamaha R1":                { axle: "150 Nm", cal: "40 Nm", oil: "10W-40 · 4.1L (43 Nm)", chain: "25–35 mm", fp: "4 turns in", fr: "10C / 10R out", sp: "10 clicks C",  sr: "12 clicks R" },
+  "Yamaha R3 / MT-07":        { axle: "105 Nm", cal: "40 Nm", oil: "10W-40 · 2.4L (43 Nm)", chain: "35–45 mm", fp: "Stock/15W",  fr: "32 mm sag",     sp: "Step 5–6",     sr: "Smooth lines" },
+  "Kawasaki ZX-6R":           { axle: "127 Nm", cal: "34 Nm", oil: "10W-40 · 3.6L (29 Nm)", chain: "20–30 mm", fp: "6 turns in", fr: "2C / 2R out",   sp: "1.5 turns C",  sr: "1.5 turns R" },
+  "Kawasaki ZX-10R":          { axle: "127 Nm", cal: "34 Nm", oil: "10W-40 · 3.8L (29 Nm)", chain: "25–35 mm", fp: "5 turns in", fr: "1.5C / 1.5R",   sp: "2 turns C",    sr: "1.5 turns R" },
+  "Kawasaki Ninja 400 / 500": { axle: "98 Nm",  cal: "34 Nm", oil: "10W-40 · 2.0L (29 Nm)", chain: "20–30 mm", fp: "15W oil",    fr: "32 mm sag",     sp: "Pos 4",        sr: "Corner speed" },
+  "Honda CBR600RR":           { axle: "113 Nm", cal: "45 Nm", oil: "10W-30 · 2.9L (30 Nm)", chain: "25–35 mm", fp: "5 turns in", fr: "1.5C / 1.5R",   sp: "Pos 4",        sr: "1.5 turns R" },
+  "Honda CBR1000RR-R":        { axle: "113 Nm", cal: "45 Nm", oil: "10W-30 · 3.4L (30 Nm)", chain: "25–35 mm", fp: "4 turns in", fr: "8C / 10R out",  sp: "10 clicks C",  sr: "12 clicks R" },
+  "Suzuki GSX-R600":          { axle: "100 Nm", cal: "39 Nm", oil: "10W-40 · 2.5L (23 Nm)", chain: "20–30 mm", fp: "4 turns in", fr: "1.5C / 1.5R",   sp: "2 turns C",    sr: "1.5 turns R" },
+  "Suzuki GSX-R750":          { axle: "100 Nm", cal: "39 Nm", oil: "10W-40 · 2.5L (23 Nm)", chain: "20–30 mm", fp: "4 turns in", fr: "1.5C / 1.5R",   sp: "2 turns C",    sr: "1.5 turns R" },
+  "Suzuki GSX-R1000":         { axle: "100 Nm", cal: "39 Nm", oil: "10W-40 · 3.3L (23 Nm)", chain: "20–30 mm", fp: "5 turns in", fr: "1.5C / 1.5R",   sp: "1.5 turns C",  sr: "1.5 turns R" },
+  "Suzuki SV650":             { axle: "100 Nm", cal: "39 Nm", oil: "10W-40 · 2.7L (21 Nm)", chain: "20–30 mm", fp: "15W + Emul", fr: "34 mm sag",     sp: "Step 5–6",     sr: "15/45 stock" },
+  "Ducati Panigale V2":       { axle: "230 Nm", cal: "45 Nm", oil: "15W-50 · 3.5L (20 Nm)", chain: "35–37 mm", fp: "8 turns in", fr: "1.5C / 1.5R",   sp: "12 clicks C",  sr: "14 clicks R" },
+  "Ducati Panigale V4":       { axle: "230 Nm", cal: "45 Nm", oil: "15W-50 · 3.7L (20 Nm)", chain: "36–38 mm", fp: "8 turns in", fr: "10C / 12R out", sp: "12 clicks C",  sr: "12 clicks R" },
+  "Triumph Daytona 675 / 765":{ axle: "110 Nm", cal: "55 Nm", oil: "10W-40 · 2.6L (25 Nm)", chain: "20–30 mm", fp: "4 turns in", fr: "8C / 8R out",   sp: "8 clicks C",   sr: "10 clicks R" },
+  "Triumph Street Triple 765":{ axle: "110 Nm", cal: "55 Nm", oil: "10W-40 · 3.2L (25 Nm)", chain: "20–30 mm", fp: "4 turns in", fr: "1.5C / 1.5R",   sp: "10 clicks C",  sr: "10 clicks R" },
+  "KTM RC 390 / 890 Duke R":  { axle: "90 Nm",  cal: "45 Nm", oil: "15W-50 · 1.7–2.8L",     chain: "25–30 mm", fp: "WP Sport",   fr: "10C / 10R out", sp: "10 clicks C",  sr: "12 clicks R" }
+};
+
+const CIRCUITS = [
+  // UK
+  { reg: "UK", name: "Brands Hatch Indy / GP", country: "UK · Kent", org: "MSVT / No Limits", month: "Mar", dateStr: "5 Mar 2027+", price: "£159–£229", db: "102dB Static · 92dB Drive-by", strict: true, levels: ["Novice","Inter","Fast"], mapId: "brands", url: "https://bike.msvtrackdays.com", note: "Iconic Paddock Hill Bend. Strict drive-by mic — pack your baffle!" },
+  { reg: "UK", name: "Snetterton 300", country: "UK · Norfolk", org: "MSVT / No Limits", month: "Mar", dateStr: "22 Mar 2027+", price: "£149–£179", db: "102dB Static · 92dB Drive-by", strict: false, levels: ["Novice","Inter","Fast"], mapId: "snetterton", url: "https://bike.msvtrackdays.com", note: "Wide run-offs & long Bentley straight — best first UK circuit." },
+  { reg: "UK", name: "Donington Park", country: "UK · Leicestershire", org: "MSVT / No Limits", month: "Mar", dateStr: "13 Mar 2027+", price: "£179–£219", db: "No Static · 98dB Drive-by", strict: true, levels: ["Inter","Fast"], mapId: "donington", url: "https://www.nolimitstrackdays.com", note: "WorldSBK legend (Craner Curves!). Strict 98dB drive-by." },
+  { reg: "UK", name: "Cadwell Park", country: "UK · Lincolnshire", org: "MSVT / No Limits", month: "Mar", dateStr: "29 Mar 2027+", price: "£139–£169", db: "105dB Static · Lenient", strict: false, levels: ["Novice","Inter","Fast"], mapId: "cadwell", url: "https://bike.msvtrackdays.com", note: "Mini-Nürburgring + The Mountain! Generous 105dB static limit." },
+  { reg: "UK", name: "Oulton Park", country: "UK · Cheshire", org: "MSVT / No Limits", month: "Apr", dateStr: "Apr–Sep 2027", price: "£169–£199", db: "102dB Static · 89dB Drive-by", strict: true, levels: ["Inter","Fast"], mapId: "oulton", url: "https://bike.msvtrackdays.com", note: "Tightest UK drive-by limit (89dB). Baffle essential." },
+  { reg: "UK", name: "Silverstone GP / Nat", country: "UK · Northants", org: "No Limits / Focused", month: "May", dateStr: "May–Aug 2027", price: "£229–£279", db: "105dB Static", strict: false, levels: ["Novice","Inter","Fast"], mapId: "silverstone", url: "https://www.nolimitstrackdays.com", note: "Fast MotoGP track with massive run-offs & generous 105dB allowance." },
+  { reg: "UK", name: "Bedford Autodrome", country: "UK · Bedfordshire", org: "MSVT", month: "Apr", dateStr: "Apr–Oct 2027", price: "£139–£169", db: "101dB Static · 87.5dB Drive-by", strict: true, levels: ["Novice","Inter"], mapId: null, url: "https://bike.msvtrackdays.com", note: "Zero walls & huge tarmac run-off, VERY strict 87.5dB drive-by!" },
+  { reg: "UK", name: "Mallory Park", country: "UK · Leicestershire", org: "No Limits / BikeDays", month: "Apr", dateStr: "Apr–Sep 2027", price: "£119–£149", db: "105dB Static", strict: false, levels: ["Novice","Inter"], mapId: null, url: "https://www.nolimitstrackdays.com", note: "Short, friendly club circuit — easy to learn in 2 sessions." },
+  { reg: "UK", name: "Castle Combe", country: "UK · Wiltshire", org: "Castle Combe / NL", month: "May", dateStr: "May–Sep 2027", price: "£149–£179", db: "100dB Static", strict: true, levels: ["Inter","Fast"], mapId: null, url: "https://www.nolimitstrackdays.com", note: "Fast, bumpy old-school circuit with strict 100dB static test." },
+  { reg: "UK", name: "Anglesey (Trac Môn)", country: "UK · North Wales", org: "No Limits", month: "Jun", dateStr: "Jun–Aug 2027", price: "£149–£179", db: "105dB Static", strict: false, levels: ["Novice","Inter","Fast"], mapId: null, url: "https://www.nolimitstrackdays.com", note: "Insane coastal ocean views + flowing Corkscrew." },
+  { reg: "UK", name: "Croft Circuit", country: "UK · North Yorkshire", org: "No Limits", month: "Jun", dateStr: "Jun–Sep 2027", price: "£159–£189", db: "105dB Static", strict: false, levels: ["Novice","Inter","Fast"], mapId: null, url: "https://www.nolimitstrackdays.com", note: "Technical northern favourite with fast Jim Clark Esses." },
+  { reg: "UK", name: "Thruxton", country: "UK · Hampshire", org: "Thruxton / NL", month: "Jul", dateStr: "Jul–Aug 2027", price: "£179–£209", db: "90dB Static (Strict!)", strict: true, levels: ["Inter","Fast"], mapId: null, url: "https://www.nolimitstrackdays.com", note: "Fastest UK circuit — notoriously strict noise rules." },
+  { reg: "UK", name: "Knockhill", country: "UK · Scotland", org: "Knockhill", month: "May", dateStr: "May–Sep 2027", price: "£139–£165", db: "105dB Static", strict: false, levels: ["Novice","Inter","Fast"], mapId: null, url: "https://www.knockhill.com", note: "Rollercoaster Scottish circuit with blind crests & hairpins." },
+  { reg: "UK", name: "Pembrey", country: "UK · South Wales", org: "No Limits", month: "Jun", dateStr: "Jun–Sep 2027", price: "£129–£149", db: "105dB Static", strict: false, levels: ["Novice","Inter"], mapId: null, url: "https://www.nolimitstrackdays.com", note: "Budget-friendly Welsh circuit, great for seat time." },
+  { reg: "UK", name: "Blyton Park", country: "UK · Lincolnshire", org: "Blyton / Club", month: "Apr", dateStr: "Apr–Oct 2027", price: "£109–£135", db: "95dB Drive-by", strict: true, levels: ["Novice"], mapId: null, url: "https://www.trackdays.co.uk", note: "Flat, forgiving airfield layout — awesome for novices." },
+
+  // EUROPE
+  { reg: "EU", name: "Portimão (Algarve)", country: "Portugal", org: "No Limits / Focused", month: "Mar", dateStr: "12–14 Mar 2027", price: "€599–€899 (3d)", db: "105dB+", strict: false, levels: ["Novice","Inter","Fast"], mapId: "portimao", url: "https://www.nolimitstrackdays.com", note: "Bucket-list MotoGP rollercoaster! UK bike transport packages available." },
+  { reg: "EU", name: "Circuito de Jerez", country: "Spain · Andalusia", org: "No Limits / Focused", month: "Feb", dateStr: "Feb–Apr 2027", price: "€599–€849 (3d)", db: "105dB+", strict: false, levels: ["Novice","Inter","Fast"], mapId: "jerez", url: "https://www.nolimitstrackdays.com", note: "Warm winter sun & MotoGP tarmac — iconic fast right-handers." },
+  { reg: "EU", name: "Cartagena", country: "Spain · Murcia", org: "Focused / NL", month: "Feb", dateStr: "Feb–May 2027", price: "€499–€699 (3d)", db: "105dB", strict: false, levels: ["Novice","Inter","Fast"], mapId: null, url: "https://www.focusedevents.com", note: "Top UK rider winter escape — technical, sunny & forgiving." },
+  { reg: "EU", name: "Almería / Andalucia", country: "Spain", org: "Focused / NL", month: "Feb", dateStr: "Feb–Apr 2027", price: "€499–€729 (3d)", db: "105dB", strict: false, levels: ["Novice","Inter","Fast"], mapId: null, url: "https://www.focusedevents.com", note: "Desert sun, huge back straight & smooth new Andalucia loop." },
+  { reg: "EU", name: "Mugello Circuit", country: "Italy · Tuscany", org: "Promo Racing / NL", month: "May", dateStr: "May–Sep 2027", price: "€290–€360/day", db: "107dB", strict: false, levels: ["Inter","Fast"], mapId: "mugello", url: "https://www.trackdays.co.uk", note: "Cathedral of Italian speed — Arrabbiata 1 & 2 are pure magic." },
+  { reg: "EU", name: "Misano World Circuit", country: "Italy · Rimini", org: "Braghi / Promo", month: "May", dateStr: "May–Sep 2027", price: "€240–€310/day", db: "105dB", strict: false, levels: ["Novice","Inter","Fast"], mapId: null, url: "https://www.misanocircuit.com", note: "Flat, ultra-grippy MotoGP tarmac right by the Adriatic coast." },
+  { reg: "EU", name: "Valencia (Ricardo Tormo)", country: "Spain", org: "No Limits / Focused", month: "Mar", dateStr: "Mar–Nov 2027", price: "€599–€799 (3d)", db: "105dB", strict: false, levels: ["Novice","Inter","Fast"], mapId: null, url: "https://www.nolimitstrackdays.com", note: "Stadium-style MotoGP finale track — anti-clockwise & smooth." },
+  { reg: "EU", name: "Circuito de Navarra", country: "Spain · Northern", org: "MSV Trackdays", month: "Apr", dateStr: "Apr–Oct 2027", price: "€499–€699 (3d)", db: "105dB", strict: false, levels: ["Novice","Inter","Fast"], mapId: null, url: "https://bike.msvtrackdays.com", note: "Owned by MSV! Newly resurfaced with UK-style organisation." },
+  { reg: "EU", name: "TT Circuit Assen", country: "Netherlands", org: "CRT / Trackdays4All", month: "May", dateStr: "May–Sep 2027", price: "€245–€295/day", db: "101dB (Strict)", strict: true, levels: ["Inter","Fast"], mapId: null, url: "https://www.trackdays4all.nl", note: "The Cathedral of Speed — very strict noise monitoring." },
+  { reg: "EU", name: "Spa-Francorchamps", country: "Belgium", org: "Bikers' Days", month: "Jun", dateStr: "Jun–Sep 2027", price: "€299–€360/day", db: "100–103dB", strict: true, levels: ["Inter","Fast"], mapId: null, url: "https://www.bikersdays.com", note: "Eau Rouge & Blanchimont — breathtaking elevation." },
+
+  // USA
+  { reg: "US", name: "Laguna Seca", country: "USA · California", org: "Z2 / Carter's / PTT", month: "Apr", dateStr: "Apr–Nov 2027", price: "$325–$425", db: "90–92dB (Ultra Strict!)", strict: true, levels: ["Inter","Fast"], mapId: "laguna", url: "https://www.z2trackdays.com", note: "Home of the Corkscrew! Famous Turn 5 sound booth." },
+  { reg: "US", name: "COTA (Austin)", country: "USA · Texas", org: "RideSmart", month: "Apr", dateStr: "Apr & Oct 2027", price: "$495–$550", db: "No strict cap", strict: false, levels: ["Novice","Inter","Fast"], mapId: null, url: "https://www.ridesmart.info", note: "MotoGP GP circuit with huge uphill Turn 1 & flowing Esses." },
+  { reg: "US", name: "Barber Motorsports Park", country: "USA · Alabama", org: "STT / N2", month: "Mar", dateStr: "Mar–Nov 2027", price: "$250–$295", db: "Lenient", strict: false, levels: ["Novice","Inter","Fast"], mapId: null, url: "https://www.n2td.org", note: "Immaculate manicured circuit + world's greatest bike museum." },
+  { reg: "US", name: "Road Atlanta", country: "USA · Georgia", org: "N2 / Evolve GT", month: "Apr", dateStr: "Apr–Nov 2027", price: "$245–$285", db: "Lenient", strict: false, levels: ["Inter","Fast"], mapId: null, url: "https://www.n2td.org", note: "High-speed blind crests & massive downhill Turn 12." },
+  { reg: "US", name: "Buttonwillow Raceway", country: "USA · California", org: "TrackDaz", month: "Feb", dateStr: "Year-round 2027", price: "$215–$250", db: "Lenient", strict: false, levels: ["Novice","Inter","Fast"], mapId: null, url: "https://www.trackdaz.com", note: "SoCal club favourite — flat, forgiving & great for novices." },
+  { reg: "US", name: "Thunderhill Raceway", country: "USA · California", org: "Z2 / PTT", month: "Mar", dateStr: "Mar–Nov 2027", price: "$225–$265", db: "103dB", strict: false, levels: ["Novice","Inter","Fast"], mapId: null, url: "https://www.z2trackdays.com", note: "Huge 3-mile & 5-mile layouts with awesome Turn 5 bypass." },
+  { reg: "US", name: "VIR (Virginia Int'l)", country: "USA · Virginia", org: "N2 / Evolve GT", month: "May", dateStr: "May–Oct 2027", price: "$235–$285", db: "Lenient", strict: false, levels: ["Novice","Inter","Fast"], mapId: null, url: "https://evolvegt.com", note: "Flowing rollercoaster North & Full courses through green hills." },
+  { reg: "US", name: "Road America", country: "USA · Wisconsin", org: "MotoVid / STT", month: "Jun", dateStr: "Jun–Sep 2027", price: "$275–$320", db: "Lenient", strict: false, levels: ["Novice","Inter","Fast"], mapId: null, url: "https://www.motovid.com", note: "4-mile high-speed classic — massive braking into Turn 5." }
+];
+
+const CIRCUIT_MAPS = {
+  snetterton:  { name: "Snetterton 300 (UK)", db: "102dB Static • 92dB Drive-by", path: "M 70 250 L 240 250 Q 290 250 285 200 L 270 140 Q 260 95 210 105 L 175 118 Q 140 130 155 170 L 185 185 Q 205 195 175 212 L 105 215 Q 60 210 65 160 L 85 85 Q 95 45 155 48 L 365 55 Q 415 60 400 115 L 365 215 Q 345 255 295 250 Z", brakes: [{ x:280,y:230,lbl:"1",name:"T1 Riches",tip:"Fast right-hander — light trail-brake, don't apex too early."},{ x:235,y:108,lbl:"2",name:"T2 Montreal Hairpin",tip:"HEAVY BRAKING! Brake straight before tipping in tight."},{ x:168,y:182,lbl:"3",name:"T4 Agostini",tip:"Tight left hairpin — slow in, square off for drive."},{ x:392,y:78,lbl:"4",name:"T9 Brundle / Nelson",tip:"HEAVY BRAKING at end of Bentley Straight! Watch 200m/150m boards."},{ x:355,y:232,lbl:"5",name:"T11 Coram → Murrays",tip:"Long sweeping right into sharp left chicane onto pit straight." }] },
+  brands:      { name: "Brands Hatch Indy (UK)", db: "102dB Static • 92dB Drive-by (Strict!)", path: "M 90 220 L 265 220 Q 335 220 340 165 L 345 115 Q 348 70 295 68 L 245 72 Q 210 75 212 115 L 222 145 Q 225 170 185 168 L 125 160 Q 70 155 68 195 Q 68 220 90 220 Z", brakes: [{ x:318,y:205,lbl:"1",name:"T1 Paddock Hill Bend",tip:"Blind downhill right! Brake BEFORE the crest and let it drift left."},{ x:332,y:78,lbl:"2",name:"T2 Druids Hairpin",tip:"HEAVIEST BRAKING! Steep uphill slows the bike faster than you think."},{ x:215,y:112,lbl:"3",name:"T3 Graham Hill Bend",tip:"Off-camber downhill left — watch the Cooper Straight drive-by mic!"},{ x:88,y:175,lbl:"4",name:"T4 Surtees → Clearways",tip:"Late apex into Clearways for max drive past the grandstands." }] },
+  donington:   { name: "Donington Park GP (UK)", db: "No Static • 98dB Drive-by (Strict!)", path: "M 85 215 L 250 215 Q 300 215 305 170 L 315 115 Q 325 70 375 80 Q 415 95 395 145 L 360 190 Q 340 225 280 235 L 200 245 Q 150 248 145 200 L 142 150 Q 138 115 95 120 Q 55 125 65 185 Q 70 215 85 215 Z", brakes: [{ x:295,y:200,lbl:"1",name:"T1 Redgate",tip:"HEAVY BRAKING from start/finish into wide right-hander."},{ x:325,y:92,lbl:"2",name:"T2–T4 Craner Curves",tip:"Iconic downhill flowing S-bends! Brake straight into Old Hairpin."},{ x:392,y:138,lbl:"3",name:"T8 Coppice",tip:"Blind double-apex right over the crest onto Dunlop Straight."},{ x:148,y:235,lbl:"4",name:"T9 Foggy Esses",tip:"HEAVY BRAKING zone — fast right-left chicane."},{ x:75,y:138,lbl:"5",name:"T11 Melbourne → Goddards",tip:"Two tight hairpins — square off Goddards for the pit straight." }] },
+  cadwell:     { name: "Cadwell Park (UK)", db: "105dB Static • Most Lenient UK Track", path: "M 70 230 L 195 230 Q 245 230 250 185 L 245 140 Q 240 105 285 95 L 365 80 Q 405 75 395 120 L 365 165 Q 340 195 365 225 Q 385 250 325 255 L 220 255 Q 150 255 125 205 L 95 140 Q 70 95 125 80 Q 175 70 165 120 L 120 175 Q 70 195 70 230 Z", brakes: [{ x:240,y:215,lbl:"1",name:"T1 Coppice → Charlies",tip:"Fast uphill blind left into long double-apex right."},{ x:390,y:85,lbl:"2",name:"T3 Park Corner",tip:"HEAVY BRAKING at end of Park Straight! Sharp right."},{ x:360,y:222,lbl:"3",name:"T6 Mansfield",tip:"Downhill heavy braking into tight left."},{ x:112,y:120,lbl:"4",name:"T7 The Mountain",tip:"Steep uphill chicane! Keep weight forward over the crest."},{ x:85,y:205,lbl:"5",name:"T9 Hall Bends → Barn",tip:"Narrow woodland S-bends — smooth rhythm wins." }] },
+  oulton:      { name: "Oulton Park (UK)", db: "102dB Static • 89dB Drive-by (Strictest!)", path: "M 80 235 L 230 235 Q 285 235 285 180 L 270 115 Q 260 65 320 65 L 385 75 Q 415 90 390 140 L 345 190 Q 320 220 265 210 L 195 190 Q 145 175 135 125 Q 125 75 80 100 L 65 180 Q 60 235 80 235 Z", brakes: [{ x:278,y:215,lbl:"1",name:"T1 Old Hall",tip:"Fast right-hander at end of pit straight."},{ x:275,y:80,lbl:"2",name:"T3 Cascades",tip:"Downhill sweeping left — watch bumpy crest."},{ x:395,y:100,lbl:"3",name:"T5 Shell Oils Hairpin",tip:"HEAVY BRAKING into banked hairpin! Huge grip."},{ x:138,y:130,lbl:"4",name:"T9 Hislops Chicane",tip:"Hard braking — keep bike stable over kerbs."},{ x:75,y:215,lbl:"5",name:"T11 Lodge Corner",tip:"Blind uphill right onto pit straight." }] },
+  silverstone: { name: "Silverstone GP (UK)", db: "105dB Static • Fast MotoGP Layout", path: "M 85 235 L 245 235 Q 290 235 285 190 L 315 155 L 290 115 L 345 70 L 405 90 Q 420 145 375 195 L 325 235 L 220 250 L 145 210 L 95 150 Q 65 95 130 75 L 210 85 L 185 140 L 85 180 Z", brakes: [{ x:280,y:220,lbl:"1",name:"T1 Copse",tip:"Super-fast 4th/5th gear right — massive run-off."},{ x:305,y:130,lbl:"2",name:"Maggotts & Becketts",tip:"High-speed S-bends! Nail exit onto Hangar Straight."},{ x:405,y:105,lbl:"3",name:"Stowe Corner",tip:"HEAVY BRAKING from Hangar Straight (~160+ mph)!"},{ x:135,y:80,lbl:"4",name:"Brooklands → Luffield",tip:"Heavy braking into long sweeping right." }] },
+  portimao:    { name: "Portimão — Algarve (Portugal)", db: "105dB+ • MotoGP Rollercoaster", path: "M 65 245 L 270 245 Q 320 245 315 195 L 295 145 Q 290 100 345 90 Q 395 85 405 135 L 370 190 L 315 170 L 245 195 L 200 135 Q 175 80 120 95 L 80 155 Q 55 205 65 245 Z", brakes: [{ x:305,y:225,lbl:"1",name:"T1 Primeira",tip:"MASSIVE downhill braking at end of main straight!"},{ x:385,y:115,lbl:"2",name:"T5 Torre VIP Hairpin",tip:"Steep downhill braking into tight left."},{ x:180,y:110,lbl:"3",name:"T9 Craig Jones",tip:"Blind uphill crest — aim for grandstand roof!"},{ x:75,y:210,lbl:"4",name:"T15 Galp",tip:"Huge sweeping downhill right onto main straight!" }] },
+  jerez:       { name: "Circuito de Jerez (Spain)", db: "105dB+ • Winter Sun Favourite", path: "M 75 235 L 245 235 Q 295 235 285 185 L 245 155 Q 210 135 245 100 L 345 75 Q 405 75 395 130 L 365 195 Q 345 240 285 245 L 160 250 L 90 195 Q 60 155 105 120 L 165 140 L 120 190 Z", brakes: [{ x:280,y:220,lbl:"1",name:"T1 Expo '92",tip:"Hard braking from pit straight into wide 90° right."},{ x:390,y:105,lbl:"2",name:"T6 Pedrosa Hairpin",tip:"HEAVIEST BRAKING ZONE at end of back straight."},{ x:350,y:225,lbl:"3",name:"T11–T12 Crivillé & Ferrari",tip:"Ultra-fast MotoGP right-handers — smooth throttle!"},{ x:95,y:165,lbl:"4",name:"T13 Jorge Lorenzo",tip:"Tight left hairpin before the finish line." }] },
+  mugello:     { name: "Mugello Circuit (Italy)", db: "107dB • Cathedral of Speed", path: "M 55 240 L 315 240 Q 360 240 355 190 L 325 140 L 370 95 Q 400 65 345 60 L 245 75 L 210 125 L 145 95 Q 95 75 85 130 L 135 170 L 70 205 Q 45 225 55 240 Z", brakes: [{ x:345,y:225,lbl:"1",name:"T1 San Donato",tip:"MASSIVE braking after the 1.1km cresting straight!"},{ x:355,y:78,lbl:"2",name:"T6–T7 Casanova-Savelli",tip:"Downhill flowing S leading into Arrabbiata."},{ x:240,y:78,lbl:"3",name:"T8–T9 Arrabbiata 1 & 2",tip:"Blind uphill 4th-gear right-handers — commit!"},{ x:75,y:215,lbl:"4",name:"T15 Bucine",tip:"Long downhill left onto the huge main straight." }] },
+  laguna:      { name: "Laguna Seca (USA)", db: "90–92dB Strict! (Watch T5 Mic!)", path: "M 80 230 L 240 230 Q 285 230 270 185 L 225 160 Q 195 140 235 110 L 325 75 Q 385 65 395 115 L 365 150 Q 335 170 355 205 Q 365 235 310 245 L 175 245 L 95 205 Q 60 180 80 230 Z", brakes: [{ x:265,y:215,lbl:"1",name:"T2 Andretti Hairpin",tip:"Double-apex left after blind uphill T1."},{ x:335,y:78,lbl:"2",name:"T5–T6 Sound Booth Watch!",tip:"⚠️ SOUND BOOTH on right! Short-shift or stay left if loud."},{ x:382,y:128,lbl:"3",name:"T8–T8A The Corkscrew",tip:"Blind crest + 5.5-storey drop! Aim at the oak tree, drop right."},{ x:105,y:215,lbl:"4",name:"T11 Final Hairpin",tip:"Tightest corner — slow in, drive hard onto pit straight." }] }
+};
+
+const DEFAULT_PREP = {
+  rider: [
+    { id: "r1", t: "Full Motorcycle Licence (or Race Licence)", req: true, done: true },
+    { id: "r2", t: "Full-Face Helmet (ACU Gold / Snell / ECE)", req: true, done: true },
+    { id: "r3", t: "1-Piece or 360° Full-Zip 2-Piece Leathers", req: true, done: true },
+    { id: "r4", t: "CE Back Protector (Mandatory UK/EU)", req: true, done: true },
+    { id: "r5", t: "Full-Length Boots & Gauntlet Gloves", req: true, done: true },
+    { id: "r6", t: "Earplugs + Base Layer + Clean Visor", req: false, done: false }
+  ],
+  bike: [
+    { id: "b1", t: "Front Brake Lever Guard Fitted", req: true, done: true },
+    { id: "b2", t: "Mirrors Removed, Folded or Taped Up", req: true, done: false },
+    { id: "b3", t: "Headlight / Tail / Indicators Taped", req: false, done: false },
+    { id: "b4", t: "dB Killer / Baffle Packed for Noise Test", req: true, done: false },
+    { id: "b5", t: "Zero Oil, Coolant or Fork Seal Leaks", req: true, done: true },
+    { id: "b6", t: "Brake Pads + Chain Slack + Throttle Snap", req: true, done: true }
+  ],
+  paddock: [
+    { id: "p1", t: "Digital Tyre Pressure Gauge + Pump", req: false, done: true },
+    { id: "p2", t: "Front & Rear Paddock Stands", req: false, done: true },
+    { id: "p3", t: "Fuel Jerry Can + Funnel (Or Full Tank)", req: false, done: false },
+    { id: "p4", t: "Gaffer Tape, Cable Ties & Basic Tools", req: false, done: false },
+    { id: "p5", t: "2L Water + Electrolytes + Light Snacks", req: false, done: false },
+    { id: "p6", t: "Warmers + Extension Lead (If on Slicks)", req: false, done: false }
+  ]
+};
+
+let state = loadState();
+function loadState() {
+  try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) return JSON.parse(raw); } catch {}
+  return {
+    selectedBike: "Aprilia RS 660",
+    compound: "road",
+    region: "ALL",
+    loudExhaust: false,
+    activeMap: "snetterton",
+    liveFront: 33.0,
+    liveRear: 29.0,
+    liveReb: 14,
+    customBikes: {},
+    prep: JSON.parse(JSON.stringify(DEFAULT_PREP)),
+    sessions: [
+      { id: 1, num: "S1", circuit: "Snetterton 300", psi: "33.0F / 29.0R", lap: "2:18.4", feel: "Sighting + warming up tyres, smooth lines" },
+      { id: 2, num: "S2", circuit: "Snetterton 300", psi: "33.5F / 29.5R", lap: "2:14.2", feel: "Dropped 0.5 PSI rear, felt planted on exit" }
+    ]
+  };
+}
+function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+function getBikeSetup(name) {
+  if (!state.customBikes[name]) {
+    const b = BIKE_PRESETS[name] || BIKE_PRESETS["Aprilia RS 660"];
+    const c = COMPOUND_PSI[state.compound];
+    state.customBikes[name] = {
+      specs: [
+        { k: "Cold Track PSI", v: c.cold, n: c.note },
+        { k: "Hot Track PSI", v: c.hot, n: "Check immediately off track" },
+        { k: "Rear Axle Torque", v: b.axle, n: "Verify alignment marks" },
+        { k: "Front Caliper Bolts", v: b.cal, n: "Torque evenly" },
+        { k: "Oil & Drain Plug", v: b.oil, n: "Fresh synthetic before track" },
+        { k: "Chain Slack", v: b.chain, n: "Side stand, tightest spot" }
+      ],
+      susp: [
+        { k: "Fork Preload", v: b.fp, n: "Baseline track" },
+        { k: "Fork Comp / Reb", v: b.fr, n: "Adjust 1-2 clicks" },
+        { k: "Shock Preload / C", v: b.sp, n: "30–35mm rider sag" },
+        { k: "Shock Rebound", v: b.sr, n: "Log click changes" }
+      ]
+    };
+  }
+  return state.customBikes[name];
+}
+
+function updateBackdropPhoto(mapId) {
+  const url = TRACK_PHOTOS[mapId] || TRACK_PHOTOS.snetterton;
+  document.getElementById('bgPhoto').style.backgroundImage = `url('${url}')`;
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.view-section').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  else document.querySelectorAll('.tab-btn')[{ finder:0, maps:1, setup:2, prep:3, pit:4 }[id]].classList.add('active');
+}
+
+function openCircuitMap(mapId) {
+  state.activeMap = mapId;
+  saveState();
+  updateBackdropPhoto(mapId);
+  renderMaps();
+  switchTab('maps', null);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function selectBikePreset(name) { state.selectedBike = name; saveState(); renderAll(); }
+function setCompound(comp) {
+  state.compound = comp;
+  const c = COMPOUND_PSI[comp];
+  const bd = getBikeSetup(state.selectedBike);
+  if (bd.specs[0]) { bd.specs[0].v = c.cold; bd.specs[0].n = c.note; }
+  if (bd.specs[1]) { bd.specs[1].v = c.hot; }
+  saveState(); renderAll();
+}
+function setRegion(reg) { state.region = reg; saveState(); renderFinder(); }
+function toggleExhaust() { state.loudExhaust = !state.loudExhaust; saveState(); renderControls(); renderFinder(); }
+function resetCurrentBike() { delete state.customBikes[state.selectedBike]; saveState(); renderSetup(); }
+
+function updateBikeField(group, idx, field, val) { getBikeSetup(state.selectedBike)[group][idx][field] = val; saveState(); }
+function deleteTile(group, idx) { getBikeSetup(state.selectedBike)[group].splice(idx, 1); saveState(); renderSetup(); }
+function addCustomTile(group) {
+  const kId = group === 'specs' ? 'newSpecKey' : 'newSuspKey';
+  const vId = group === 'specs' ? 'newSpecVal' : 'newSuspVal';
+  const nId = group === 'specs' ? 'newSpecNote' : null;
+  const k = document.getElementById(kId).value.trim();
+  const v = document.getElementById(vId).value.trim();
+  const n = nId ? document.getElementById(nId).value.trim() : "Custom mod";
+  if (!k || !v) return;
+  getBikeSetup(state.selectedBike)[group].push({ k, v, n: n || "Custom" });
+  document.getElementById(kId).value = "";
+  document.getElementById(vId).value = "";
+  if (nId) document.getElementById(nId).value = "";
+  saveState(); renderSetup();
+}
+
+function togglePrep(cat, id) {
+  const item = state.prep[cat].find(x => x.id === id);
+  if (item) item.done = !item.done;
+  saveState(); renderPrep();
+}
+function addPrepItem(cat) {
+  const map = { rider: 'addRiderInput', bike: 'addBikeInput', paddock: 'addPaddockInput' };
+  const inp = document.getElementById(map[cat]);
+  const txt = inp.value.trim();
+  if (!txt) return;
+  state.prep[cat].push({ id: cat + Date.now(), t: txt, req: false, done: false });
+  inp.value = "";
+  saveState(); renderPrep();
+}
+function deletePrepItem(cat, id, ev) {
+  ev.stopPropagation();
+  state.prep[cat] = state.prep[cat].filter(x => x.id !== id);
+  saveState(); renderPrep();
+}
+
+function bumpPsi(which, delta) {
+  if (which === 'front') state.liveFront = Math.max(15, Math.round((state.liveFront + delta) * 10) / 10);
+  if (which === 'rear')  state.liveRear  = Math.max(15, Math.round((state.liveRear  + delta) * 10) / 10);
+  if (which === 'reb')   state.liveReb   = Math.max(0, state.liveReb + delta);
+  saveState(); renderSessions();
+}
+function addSession() {
+  const circuit = document.getElementById('sessCircuit').value.trim() || CIRCUIT_MAPS[state.activeMap]?.name || "Trackday";
+  const lap = document.getElementById('sessLap').value.trim() || "—";
+  const feel = document.getElementById('sessFeel').value.trim() || `Reb: ${state.liveReb} clicks`;
+  const psi = `${state.liveFront.toFixed(1)}F / ${state.liveRear.toFixed(1)}R`;
+  state.sessions.unshift({ id: Date.now(), num: "S" + (state.sessions.length + 1), circuit, psi, lap, feel });
+  ['sessCircuit','sessLap','sessFeel'].forEach(id => document.getElementById(id).value = "");
+  saveState(); renderSessions();
+}
+function updateSession(id, field, val) {
+  const s = state.sessions.find(x => x.id === id);
+  if (s) s[field] = val;
+  saveState();
+}
+function deleteSession(id) {
+  state.sessions = state.sessions.filter(x => x.id !== id);
+  saveState(); renderSessions();
+}
+
+function downloadICS(c) {
+  const ics = [
+    "BEGIN:VCALENDAR","VERSION:2.0","BEGIN:VEVENT",
+    `SUMMARY:Trackday — ${c.name} (${c.org})`,
+    `DESCRIPTION:Bike: ${state.selectedBike} | Noise: ${c.db} | Book: ${c.url}`,
+    `LOCATION:${c.name}, ${c.country}`,
+    "DTSTART:20270515T073000Z","DTEND:20270515T170000Z",
+    "END:VEVENT","END:VCALENDAR"
+  ].join("\r\n");
+  const blob = new Blob([ics], { type: "text/calendar" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = c.name.replace(/[^a-z0-9]/gi, "_") + "_2027.ics";
+  a.click();
+}
+
+function exportTrackSheet() {
+  const bd = getBikeSetup(state.selectedBike);
+  const specRows = bd.specs.map(s => `<tr><td><strong>${s.k}</strong></td><td>${s.v}</td><td>${s.n}</td></tr>`).join('');
+  const suspRows = bd.susp.map(s => `<tr><td><strong>${s.k}</strong></td><td>${s.v}</td><td>${s.n}</td></tr>`).join('');
+  const sessRows = state.sessions.map(s => `<tr><td>${s.num}</td><td>${s.circuit}</td><td>${s.psi}</td><td>${s.lap}</td><td>${s.feel}</td></tr>`).join('');
+  document.getElementById('printSheet').innerHTML = `
+    <h1>2027 Trackday Pit Sheet — ${state.selectedBike}</h1>
+    <p>Tyres: ${COMPOUND_PSI[state.compound].label} | Generated via @pat.rs660 Trackday Hub</p>
+    <h2>Tyre Pressures, Specs & Custom Mods</h2>
+    <table><thead><tr><th>Spec</th><th>Value</th><th>Notes</th></tr></thead><tbody>${specRows}</tbody></table>
+    <h2>Suspension Baseline</h2>
+    <table><thead><tr><th>Setting</th><th>Clicks / Turns</th><th>Notes</th></tr></thead><tbody>${suspRows}</tbody></table>
+    <h2>Pit-Lane Session Log</h2>
+    <table><thead><tr><th>#</th><th>Circuit</th><th>Hot PSI</th><th>Best Lap</th><th>Feel / Changes</th></tr></thead><tbody>${sessRows}</tbody></table>
+  `;
+  window.print();
+}
+
+function renderControls() {
+  document.getElementById('activeBikeBadge').textContent = state.selectedBike;
+  document.getElementById('activeCompoundBadge').textContent = COMPOUND_PSI[state.compound].label;
+  document.querySelectorAll('#compoundGroup .seg-btn').forEach((b, idx) => {
+    b.classList.toggle('active', ['road','track','slick'][idx] === state.compound);
+  });
+  const ex = document.getElementById('exhaustToggle');
+  ex.className = "toggle-chip" + (state.loudExhaust ? " on-red" : "");
+  ex.textContent = state.loudExhaust ? "🔊 Loud Exhaust: ON (Flagging Strict dB)" : "🔊 Loud Exhaust: OFF";
+}
+
+function renderFinder() {
+  document.querySelectorAll('#regionGroup .seg-btn').forEach((b, idx) => {
+    b.classList.toggle('active', ['ALL','UK','EU','US'][idx] === state.region);
+  });
+  const mVal = document.getElementById('filterMonth').value;
+  const cVal = document.getElementById('filterCircuit').value;
+  const lVal = document.getElementById('filterLevel').value;
+  const q = (document.getElementById('searchCircuit').value || "").toLowerCase();
+
+  const filtered = CIRCUITS.filter(c => {
+    if (state.region !== "ALL" && c.reg !== state.region) return false;
+    if (mVal !== "ALL" && c.month !== mVal) return false;
+    if (cVal !== "ALL" && c.name !== cVal) return false;
+    if (lVal !== "ALL" && !c.levels.includes(lVal)) return false;
+    if (q && !(c.name + " " + c.country + " " + c.org + " " + c.note).toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  document.getElementById('finderCountMeta').textContent = `Showing ${filtered.length} of ${CIRCUITS.length} circuits`;
+  document.getElementById('trackdayList').innerHTML = filtered.map(c => {
+    const warn = state.loudExhaust && c.strict;
+    return `
+      <div class="td-card">
+        <div class="td-top">
+          <div>
+            <div class="td-circuit">${c.name}</div>
+            <div class="td-org">${c.country} • ${c.org} • <strong style="color:var(--yellow);">${c.dateStr}</strong></div>
+          </div>
+          <div class="td-price">${c.price}</div>
+        </div>
+        <div class="td-badges">
+          <span class="badge ${warn ? 'badge-warn' : 'badge-ok'}">${warn ? '⚠️ BAFFLE NEEDED: ' : '🔊 '}${c.db}</span>
+          ${c.levels.includes('Novice') ? '<span class="badge badge-novice">✓ Novice Friendly</span>' : '<span class="badge">Inter / Fast</span>'}
+        </div>
+        <div class="td-note">${c.note}</div>
+        <div class="td-actions">
+          <a class="btn-book" href="${c.url}" target="_blank">Live 2027 Dates ↗</a>
+          ${c.mapId ? `<button class="btn-sec" onclick="openCircuitMap('${c.mapId}')">🗺️ Map</button>` : ''}
+          <button class="btn-sec" onclick='downloadICS(${JSON.stringify(c)})'>+ Cal</button>
+        </div>
+      </div>
+    `;
+  }).join('') || `<div style="color:var(--muted); padding:20px;">No circuits match those exact filters — try switching Month or Level to "All".</div>`;
+}
+
+function renderMaps() {
+  document.getElementById('mapSelector').innerHTML = Object.keys(CIRCUIT_MAPS).map(id => `
+    <button class="map-chip ${id === state.activeMap ? 'active' : ''}" onclick="state.activeMap='${id}'; saveState(); updateBackdropPhoto('${id}'); renderMaps();">${CIRCUIT_MAPS[id].name}</button>
+  `).join('');
+
+  const m = CIRCUIT_MAPS[state.activeMap] || CIRCUIT_MAPS.snetterton;
+  document.getElementById('mapCornerHeading').textContent = m.name;
+  document.getElementById('mapDbMeta').textContent = m.db;
+
+  const canvas = document.getElementById('mapCanvas');
+  canvas.style.backgroundImage = `url('${TRACK_PHOTOS[state.activeMap] || TRACK_PHOTOS.snetterton}')`;
+
+  const markers = m.brakes.map(b => `
+    <g>
+      <circle cx="${b.x}" cy="${b.y}" r="14" fill="rgba(226,109,109,0.34)" />
+      <circle cx="${b.x}" cy="${b.y}" r="9" fill="#e26d6d" stroke="#faf8f5" stroke-width="1.8" />
+      <text x="${b.x}" y="${b.y + 3.5}" text-anchor="middle" fill="#fff" font-size="10" font-weight="800" font-family="sans-serif">${b.lbl}</text>
+    </g>
+  `).join('');
+
+  canvas.innerHTML = `
+    <div class="map-title-float">${m.name}</div>
+    <svg viewBox="0 0 460 300" style="width:100%; max-width:560px; height:auto; margin-top:18px;">
+      <path d="${m.path}" fill="none" stroke="rgba(243,213,141,0.22)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="${m.path}" fill="none" stroke="#faf8f5" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+      <line x1="155" y1="238" x2="155" y2="262" stroke="#f3d58d" stroke-width="4" />
+      <text x="155" y="278" text-anchor="middle" fill="#f3d58d" font-size="10" font-weight="700" font-family="sans-serif">START / FINISH →</text>
+      ${markers}
+    </svg>
+    <div class="map-legend">
+      <span><span class="dot" style="background:#e26d6d;"></span>Key Braking Zone</span>
+      <span><span class="dot" style="background:#f3d58d;"></span>Start / Finish</span>
+      <span><span class="dot" style="background:#faf8f5;"></span>Circuit Layout</span>
+    </div>
+  `;
+
+  document.getElementById('cornerList').innerHTML = m.brakes.map(b => `
+    <div class="corner-item brake">
+      <div class="corner-name"><span>${b.lbl}. ${b.name}</span><span class="req-tag">Braking Zone</span></div>
+      <div class="corner-tip">${b.tip}</div>
+    </div>
+  `).join('');
+}
+
+function renderSetup() {
+  const bd = getBikeSetup(state.selectedBike);
+  document.getElementById('bikeSpecsGrid').innerHTML = bd.specs.map((s, idx) => `
+    <div class="spec-tile">
+      <button class="del-x" title="Remove tile" onclick="deleteTile('specs', ${idx})">×</button>
+      <div class="spec-lbl">${s.k}</div>
+      <input class="spec-val" value="${s.v}" oninput="updateBikeField('specs', ${idx}, 'v', this.value)" />
+      <input class="spec-sub" value="${s.n}" oninput="updateBikeField('specs', ${idx}, 'n', this.value)" />
+    </div>
+  `).join('');
+
+  document.getElementById('suspSpecsGrid').innerHTML = bd.susp.map((s, idx) => `
+    <div class="spec-tile">
+      <button class="del-x" title="Remove tile" onclick="deleteTile('susp', ${idx})">×</button>
+      <div class="spec-lbl">${s.k}</div>
+      <input class="spec-val" style="font-size:16px;" value="${s.v}" oninput="updateBikeField('susp', ${idx}, 'v', this.value)" />
+      <input class="spec-sub" value="${s.n}" oninput="updateBikeField('susp', ${idx}, 'n', this.value)" />
+    </div>
+  `).join('');
+}
+
+function renderPrep() {
+  const all = [...state.prep.rider, ...state.prep.bike, ...state.prep.paddock];
+  const done = all.filter(x => x.done).length;
+  const pct = all.length ? Math.round((done / all.length) * 100) : 0;
+  document.getElementById('prepBar').style.width = pct + "%";
+  document.getElementById('prepCountLabel').textContent = `${done} / ${all.length} checked (${pct}%)`;
+  document.getElementById('prepStatusBadge').textContent = `Prep: ${pct}% Ready`;
+
+  const mk = (cat) => state.prep[cat].map(x => `
+    <div class="check-item ${x.done ? 'done' : ''}" onclick="togglePrep('${cat}', '${x.id}')">
+      <div class="check-left"><div class="box">${x.done ? '✓' : ''}</div><span class="chk-txt">${x.t}</span></div>
+      <div style="display:flex; align-items:center; gap:4px;">
+        ${x.req ? '<span class="req-tag">Req</span>' : ''}
+        <button class="del-x" style="position:static;" onclick="deletePrepItem('${cat}', '${x.id}', event)">×</button>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('prepRider').innerHTML = mk('rider');
+  document.getElementById('prepBike').innerHTML = mk('bike');
+  document.getElementById('prepPaddock').innerHTML = mk('paddock');
+}
+
+function renderSessions() {
+  document.getElementById('liveFrontPsi').textContent = state.liveFront.toFixed(1) + " PSI";
+  document.getElementById('liveRearPsi').textContent = state.liveRear.toFixed(1) + " PSI";
+  document.getElementById('liveRebClicks').textContent = state.liveReb + " clicks";
+
+  document.getElementById('sessionPills').innerHTML = state.sessions.map(s => `
+    <div class="session-pill">
+      <strong style="color:var(--yellow);">${s.num}</strong>
+      <input value="${s.circuit}" oninput="updateSession(${s.id}, 'circuit', this.value)" />
+      <input value="${s.psi}" style="color:#8ee0be; font-weight:600;" oninput="updateSession(${s.id}, 'psi', this.value)" />
+      <input value="${s.lap}" style="font-weight:700;" oninput="updateSession(${s.id}, 'lap', this.value)" />
+      <input value="${s.feel}" style="color:var(--muted);" oninput="updateSession(${s.id}, 'feel', this.value)" />
+      <button class="del-x" style="position:static;" onclick="deleteSession(${s.id})">×</button>
+    </div>
+  `).join('');
+}
+
+function renderAll() {
+  const sel = document.getElementById('bikeSelect');
+  sel.innerHTML = Object.keys(BIKE_PRESETS).map(b => `<option value="${b}" ${b === state.selectedBike ? 'selected' : ''}>${b}</option>`).join('');
+  const cSel = document.getElementById('filterCircuit');
+  if (cSel.options.length <= 1) {
+    CIRCUITS.forEach(c => { const opt = document.createElement('option'); opt.value = c.name; opt.textContent = c.name; cSel.appendChild(opt); });
+  }
+  updateBackdropPhoto(state.activeMap);
+  renderControls();
+  renderFinder();
+  renderMaps();
+  renderSetup();
+  renderPrep();
+  renderSessions();
+}
+
+renderAll();
+</script>
+</body>
+</html>
