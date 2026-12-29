@@ -1,4 +1,4 @@
-const CACHE_NAME = 'trackday-hub-v3-pwa';
+const CACHE_NAME = 'trackday-hub-v3.1-clean';
 const CORE_ASSETS = [
   './',
   './index.html',

@@ -35,24 +35,15 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Dynamic Full-Page Atmospheric Track Photo + Aurora Overlay */
-  .bg-photo {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    background-size: cover;
-    background-position: center;
-    opacity: 0.24;
-    filter: blur(2px) saturate(0.85) contrast(1.08);
-    transition: background-image 0.7s ease, opacity 0.5s ease;
-    pointer-events: none;
-  }
+  /* Clean Dark Obsidian-Forest Aurora Background (No generic stock photos) */
+  .bg-photo { display: none; }
   .bg-scrim {
     position: fixed;
     inset: 0;
     z-index: 0;
-    background: radial-gradient(circle at 20% 10%, rgba(25, 76, 56, 0.42) 0%, rgba(10, 13, 11, 0.88) 65%),
-                linear-gradient(180deg, rgba(10,13,11,0.55) 0%, rgba(10,13,11,0.92) 100%);
+    background: radial-gradient(circle at 18% 8%, rgba(35, 92, 68, 0.34) 0%, rgba(10, 13, 11, 0.94) 60%),
+                radial-gradient(circle at 85% 88%, rgba(243, 213, 141, 0.08) 0%, transparent 45%),
+                linear-gradient(180deg, #0a0d0b 0%, #070908 100%);
     pointer-events: none;
   }
 
@@ -164,16 +155,12 @@
     padding: 22px;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     min-height: 390px;
-    background-size: cover;
-    background-position: center;
-    transition: background-image 0.5s ease;
-  }
-  .map-canvas::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(10,13,11,0.62) 0%, rgba(10,13,11,0.82) 100%);
-    z-index: 0;
+    background-color: #0b0e0c;
+    background-image:
+      radial-gradient(circle at 50% 45%, rgba(243, 213, 141, 0.07) 0%, transparent 65%),
+      linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 28px 28px, 28px 28px;
   }
   .map-canvas > * { position: relative; z-index: 1; }
   .map-title-float {
@@ -404,8 +391,8 @@
     <div id="tab-maps" class="view-section">
       <div class="card">
         <div class="card-head">
-          <span class="card-title">Circuit Layouts, Photo Backdrops & Red Braking Zones</span>
-          <span class="card-meta">Select any circuit to update the visual backdrop & braking guide</span>
+          <span class="card-title">Circuit Layouts & Red Braking Zones</span>
+          <span class="card-meta">Select any circuit to inspect key corners & braking markers</span>
         </div>
         <div class="map-selector" id="mapSelector"></div>
         <div class="grid">
@@ -947,7 +934,7 @@ function renderMaps() {
   document.getElementById('mapDbMeta').textContent = m.db;
 
   const canvas = document.getElementById('mapCanvas');
-  canvas.style.backgroundImage = `url('${TRACK_PHOTOS[state.activeMap] || TRACK_PHOTOS.snetterton}')`;
+  canvas.style.backgroundImage = '';
 
   const markers = m.brakes.map(b => `
     <g>
