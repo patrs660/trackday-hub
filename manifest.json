@@ -1,0 +1,26 @@
+{
+  "name": "2027 Global Trackday Hub — @pat.rs660",
+  "short_name": "Trackday Hub",
+  "description": "Free global trackday planner, circuit braking maps, bike setup vault, prep checklists & pit-lane tyre log — works offline in the paddock.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0a0d0b",
+  "theme_color": "#0a0d0b",
+  "categories": ["sports", "utilities"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

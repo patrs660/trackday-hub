@@ -2,8 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>2027 Global Trackday Hub — by @pat.rs660</title>
+<link rel="manifest" href="./manifest.json" />
+<meta name="theme-color" content="#0a0d0b" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Trackday Hub" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png" />
 <style>
   :root {
     --bg: #0a0d0b;
@@ -271,6 +277,29 @@
   .footer { margin-top: 32px; display: flex; justify-content: space-between; font-size: 12px; color: #6d756f; flex-wrap: wrap; gap: 10px; }
   .footer a { color: var(--yellow); text-decoration: none; font-weight: 600; }
 
+  .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .install-btn {
+    background: rgba(243, 213, 141, 0.14); color: var(--yellow); border: 1px solid rgba(243, 213, 141, 0.42);
+    border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer;
+    transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .install-btn:hover { background: var(--yellow); color: #161412; }
+  .pwa-modal-backdrop {
+    position: fixed; inset: 0; z-index: 999; background: rgba(6, 8, 7, 0.78); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .pwa-modal-backdrop.open { display: flex; }
+  .pwa-modal {
+    max-width: 400px; width: 100%; background: #141916; border: 1px solid var(--border-strong);
+    border-radius: 22px; padding: 22px; color: var(--cream); box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+  }
+  .pwa-modal h3 { font-size: 17px; margin-bottom: 8px; color: var(--yellow); }
+  .pwa-modal p { font-size: 13px; color: var(--muted); line-height: 1.55; margin-bottom: 12px; }
+  .pwa-step {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-bottom: 8px;
+  }
+
   .print-only { display: none; }
   @media print {
     body { background: #fff !important; color: #111 !important; }
@@ -307,7 +336,10 @@
         <button class="tab-btn" onclick="switchTab('pit', this)">⏱️ Pit-Lane Log</button>
       </div>
 
-      <button class="ghost-btn" onclick="exportTrackSheet()">Export Pit Sheet PDF</button>
+      <div class="topbar-actions">
+        <button class="install-btn" id="installPwaBtn" onclick="openInstallFlow()">📲 Add to Phone</button>
+        <button class="ghost-btn" onclick="exportTrackSheet()">Export Pit Sheet PDF</button>
+      </div>
     </div>
 
     <!-- Global Bike + Compound + Exhaust Bar -->
@@ -1026,6 +1058,50 @@ function renderAll() {
 }
 
 renderAll();
+
+// PWA Install & Offline Paddock Service Worker
+let deferredInstallPrompt = null;
+const installBtn = document.getElementById('installPwaBtn');
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+if (isStandalone && installBtn) installBtn.style.display = 'none';
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+});
+
+function openInstallFlow() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.finally(() => { deferredInstallPrompt = null; });
+    return;
+  }
+  const modal = document.getElementById('pwaModal');
+  if (modal) modal.classList.add('open');
+}
+
+function closeInstallFlow() {
+  const modal = document.getElementById('pwaModal');
+  if (modal) modal.classList.remove('open');
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
 </script>
+
+<div id="pwaModal" class="pwa-modal-backdrop" onclick="if(event.target===this) closeInstallFlow()">
+  <div class="pwa-modal">
+    <h3>📲 Save as a Paddock App (Works Offline)</h3>
+    <p>Install the 2027 Global Trackday Hub on your home screen for full-screen access — even when circuit 4G drops.</p>
+    <div class="pwa-step"><strong>iPhone (Safari):</strong> Tap the <strong>Share</strong> icon at the bottom → scroll down → tap <strong>Add to Home Screen</strong>.</div>
+    <div class="pwa-step"><strong>Android (Chrome):</strong> Tap the <strong>⋮ Menu</strong> (top right) → tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</div>
+    <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+      <button class="primary-btn" onclick="closeInstallFlow()">Got it</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
